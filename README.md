@@ -2,7 +2,7 @@
 
 A small web tool for the submarine simulator **UBOAT**. It tells you **when to launch each torpedo** (up to 4 targets) so that all of them hit **at the same moment**, before anyone can raise the alarm. It also has a built-in stopwatch with sound and colour cues.
 
-**Open it:** (https://eridano25.github.io/uboat-calcolatore/);
+**Open it:** [(https://eridano25.github.io/uboat-calcolatore/);](https://eridano25.github.io/U-CALC/)
 **English version:** (https://eridano25.github.io/U-CALC/en.html)
 ## How to use
 
