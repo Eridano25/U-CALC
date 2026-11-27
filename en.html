@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Uboat – Synchronised detonation, up to 4 torpedoes</title>
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--ink:#1b2630;--mute:#6b7782;--line:#d9d5cb;--in:#fff3b8;--in-line:#e0c85a;--out:#d6efd9;--out-line:#8cc79a;--accent:#1f4e5f}
+@media (prefers-color-scheme:dark){:root{--bg:#10181e;--card:#18232b;--ink:#e6ecef;--mute:#94a3ad;--line:#2c3b46;--in:#4a4217;--in-line:#8d7a25;--out:#1c4128;--out-line:#3f8a56;--accent:#7fc1d6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.2 "Times New Roman",Times,"Liberation Serif",serif;padding:3px;text-align:left}
+.wrap{display:inline-block;width:fit-content;max-width:100%;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px}
+.ttl{font-weight:700;font-size:.9rem;margin:0 0 3px;color:var(--accent)}
+#sw{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 3px}
+#clock{font-size:1.3rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+#clock small{font-size:.7rem;color:var(--mute)}
+.swb{display:flex;gap:3px;align-items:center}
+button{font:inherit;padding:3px 6px;border-radius:5px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;margin:0}
+#bgo{background:var(--accent);color:var(--card);border-color:var(--accent);font-weight:700;min-width:56px}
+#wl{font-size:.8rem;min-width:1em}
+table{border-collapse:collapse;width:auto}
+th,td{padding:1px;text-align:center}
+th{font-size:.72rem;font-weight:700;color:var(--mute);vertical-align:bottom;line-height:1;white-space:normal;max-width:3.6em}
+td.t{font-weight:700}
+input{width:2.2ch;max-width:9ch;font:inherit;color:var(--ink);padding:2px 2px;border-radius:4px;border:1px solid var(--in-line);background:var(--in);text-align:right}
+.o{padding:2px 2px;border-radius:4px;border:1px solid var(--out-line);background:var(--out);font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.orders{margin:3px 0 0;padding:0;list-style:none;width:0;min-width:100%}
+.orders li{padding:3px 6px;margin:2px 0;border-radius:5px;border:1px solid var(--out-line);background:var(--out);font-weight:700;white-space:nowrap;overflow:hidden}
+.orders li.first{background:var(--card);border-color:var(--line);font-weight:400}
+.orders li.done{opacity:.45;text-decoration:line-through}
+.orders li.next{outline:2px solid var(--accent)}
+.orders li.now{background:#d94a3a;color:#fff;border-color:#d94a3a;animation:bl .5s infinite alternate}
+.orders li.fin{animation:none}
+.orders li.warn{background:#ffe033;border-color:#d9b800;color:#1b2630}
+.tn{color:#c0201a;font-size:1.3em;line-height:1}
+.orders li.now .tn{color:#fff}
+@media (prefers-color-scheme:dark){.tn{color:#ff8a7e}}
+@keyframes bl{to{opacity:.55}}
+.orders li .cd{float:right;font-variant-numeric:tabular-nums;margin-left:8px}
+details{margin-top:3px;font-size:.78rem;color:var(--mute);width:0;min-width:100%}
+summary{cursor:pointer}
+details p{margin:3px 0}
+details ul{margin:3px 0;padding-left:16px}
+details li{margin:1px 0}
+@media (max-width:560px){body{padding:3px 4px 3px 3px;font-size:14px}.wrap{display:block;width:100%}table{width:100%}input{max-width:12ch}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="ttl">Uboat – Synchronised detonation, up to 4 torpedoes</div>
+  <div id="sw">
+    <div id="clock">00:00<small>.0</small></div>
+    <div class="swb"><span id="wl"></span><button id="bmu" title="Sound">🔔</button><button id="brs">Reset</button><button id="bgo">START</button></div>
+  </div>
+  <table id="mt"></table>
+  <ul class="orders" id="orders"></ul>
+  <details><summary>Notes</summary>
+    <p>Yellow = inputs, green = outputs. Times in MM:SS.</p>
+    <p>The Uboat must remain stationary the entire time. Target order doesn't matter: the page picks by itself which target to fire at first (longest run) – start the stopwatch right after firing it. Fire the others in order of increasing delay.</p>
+    <ul>
+      <li><b>Torp. (kn)</b>: torpedo speed, in knots. It can be changed: it is not the same for every torpedo (T1 can go 30, 40 and 44 knots; T2 only 30 knots; T3 only 30 knots; T5 only 24 knots).</li>
+      <li><b>Dist. (m)</b>: Uboat-to-target distance, in metres, when the first torpedo is launched.</li>
+      <li><b>Spd (kn)</b>: target speed, in knots.</li>
+      <li><b>AOB (°)</b>: angle between the target's bow and the line joining it to the Uboat. AOB is positive if you see the target's starboard side and negative if you see its port side.</li>
+      <li><b>Delay</b>: stopwatch time at which to launch that torpedo.</li>
+      <li><b>Impact</b>: time the torpedo takes, from launch, to hit the target.</li>
+    </ul>
+    <p>If «—» appears, check AOB and speeds. Distances & AOBs must be accurate at the time of firing the first torpedo: pause and measure everything just before you fire.</p>
+    <p>Twenty seconds before each shot a lower-pitched beep sounds and the matching row turns yellow until it is time to fire (then it turns red and the long beep sounds). If a shot is due within 20 seconds of starting, there is no such warning.</p>
+    <p><button id="reset">Restore example values</button></p></details>
+</div>
+<script>
+"use strict";
+const KN_MS=1.943844, rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+const asin=x=>(x>=-1&&x<=1)?Math.asin(x):NaN, trunc=Math.trunc;
+const DEF=[[30,4700,7,-30],[30,3600,7,-46],[30,2000,7,80],[30,1500,7,65]];
+let S=JSON.parse(JSON.stringify(DEF));
+try{const j=localStorage.getItem("uboat-multi-v3-en"); if(j) S=JSON.parse(j);}catch(e){}
+const save=()=>{try{localStorage.setItem("uboat-multi-v3-en",JSON.stringify(S));}catch(e){}};
+const LET=i=>String.fromCharCode(65+i);
+const $=id=>document.getElementById(id);
+const num=v=>{const x=parseFloat(String(v).replace(",","."));return isNaN(x)?0:x;};
+const mmss=s=>{ if(!isFinite(s)||s<0) return "—"; s=Math.floor(s+1e-9); return String(trunc(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
+const mmssR=s=>{ if(!isFinite(s)||s<0) return "—"; s=Math.round(s); return String(trunc(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); };
+const heads=["#","Torp. (kn)","Dist. (m)","Spd (kn)","AOB (°)","Delay","Impact"];
+$("mt").innerHTML="<tr>"+heads.map(h=>`<th>${h}</th>`).join("")+"</tr>"+
+ S.map((r,i)=>`<tr><td class="t">${LET(i)}</td>`+r.map((v,j)=>`<td><input data-r="${i}" data-c="${j}" inputmode="decimal" value="${v}"></td>`).join("")+
+ `<td><div class="o" id="d${i}"></div></td><td><div class="o" id="l${i}"></div></td></tr>`).join("");
+const fit=i=>{i.style.width=Math.max(2,String(i.value).length+1.5)+"ch";};
+document.querySelectorAll("#mt input").forEach(fit);
+$("mt").addEventListener("input",e=>{const t=e.target;if(t.dataset.r===undefined)return;fit(t);S[+t.dataset.r][+t.dataset.c]=t.value;calc();save();});
+$("reset").onclick=()=>{S=JSON.parse(JSON.stringify(DEF));save();location.reload();};
+
+// Prova ogni bersaglio come riferimento (quello che colpisce per ultimo = percorso più lungo):
+// vale quello per cui nessun siluro deve partire prima del tempo zero.
+function solve(R){
+  let best=null;
+  for(let r=0;r<R.length;r++){
+    const [B,C,D,E]=R[r]; if(C===0) continue;
+    const T=deg(asin(D*Math.sin(rad(E))/B)), P=180-E-T;
+    const Lr=KN_MS*(C*Math.sin(rad(E))/Math.sin(rad(P)))/B;
+    if(!(Lr>0)||!isFinite(Lr)) continue;
+    const L=[]; let ok=true;
+    R.forEach(([B2,C2,D2,E2],i)=>{
+      if(C2===0){L[i]=NaN;return;}
+      if(i===r){L[i]=Lr;return;}
+      const Rr=D2*Lr/KN_MS, Q=Math.sqrt(C2*C2+Rr*Rr-2*C2*Rr*Math.cos(rad(E2)));
+      L[i]=KN_MS*Q/B2;
+      if(!isFinite(L[i])||Lr-L[i]<-1e-6) ok=false;
+    });
+    if(ok&&(!best||Lr>best.Lr)) best={r,Lr,L};
+  }
+  return best;
+}
+function calc(){
+  const R=S.map(r=>r.map(num)), n=R.length, sol=solve(R);
+  shots=[]; let ref=-1;
+  for(let i=0;i<n;i++){
+    if(!sol||isNaN(sol.L[i])){ $("d"+i).textContent="—"; $("l"+i).textContent="—"; continue; }
+    const d=Math.max(0,sol.Lr-sol.L[i]);
+    $("d"+i).textContent=i===sol.r?"00:00":mmss(d);
+    $("l"+i).textContent=mmssR(sol.L[i]);
+    if(i!==sol.r) shots.push({g:LET(i),t:Math.floor(d+1e-9)});
+  }
+  shots.sort((a,b)=>a.t-b.t);
+  const any=R.some(r=>r[1]!==0);
+  let h=sol?`<li class="first">Fire at target <span class="tn">${LET(sol.r)}</span> and then start the stopwatch.</li>`
+           :'<li class="first">'+(any?"Invalid data: check AOB and speeds.":"Enter distance, speed and AOB.")+'</li>';
+  shots.forEach((x,k)=>{ h+=`<li data-k="${k}">Fire at target <span class="tn">${x.g}</span> at ${mmss(x.t)}<span class="cd"></span></li>`; });
+  $("orders").innerHTML=h; paint();
+}
+// ---- schermo sempre acceso ----
+let wl=null, wlMsg="";
+async function lockOn(){ try{ if(!navigator.wakeLock) throw 0; wl=await navigator.wakeLock.request("screen"); wl.addEventListener("release",()=>{wl=null;});
+  wlMsg="🔒 screen kept on"; }catch(e){ wlMsg="⚠ screen lock unavailable"; } paint(); }
+function lockOff(){ try{ wl&&wl.release(); }catch(e){} wl=null; wlMsg=""; }
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&run&&!wl) lockOn(); });
+// ---- cronometro ----
+let warned=new Set(), finished=false, shots=[], run=false, t0=0, acc=0, lastBeep=-1, muted=false, actx=null;
+const elapsed=()=>(acc+(run?performance.now()-t0:0))/1000;
+function beep(f,d,vol,ty){ if(muted) return; try{ actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  const o=actx.createOscillator(),g=actx.createGain(); o.frequency.value=f; o.type=ty||"sine"; g.gain.value=vol||.25; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+d); }catch(e){} }
+function paintStatic(){ paint(); }
+function paint(){
+  const t=elapsed(), tt=Math.floor(t*10)/10;
+  $("clock").innerHTML=String(trunc(tt/60)).padStart(2,"0")+":"+String(Math.floor(tt%60)).padStart(2,"0")+"<small>."+Math.floor((tt*10)%10)+"</small>";
+  const lis=[...document.querySelectorAll("#orders li[data-k]")];
+  let nxt=-1; shots.forEach((x,k)=>{ if(nxt<0 && t<x.t+3) nxt=k; });  // resta evidenziato 3 s dopo il tiro
+  lis.forEach((li,k)=>{
+    const x=shots[k]; if(!x) return; const rem=x.t-t;
+    li.className = !run&&t===0&&!finished ? "" : (finished&&k===shots.length-1 ? "now fin" : (rem<=0 && rem>-3 ? "now" : (rem<=-3 ? "done" : ((k===nxt?"next":"")+(x.t>=20&&rem<=20&&rem>0?" warn":"")))));
+    li.querySelector(".cd").textContent = (run||t>0) && rem>-3 ? (rem>0? "in "+mmss(Math.ceil(rem)) : "NOW!") : "";
+    if(finished&&k===shots.length-1) li.querySelector(".cd").textContent="NOW!";
+  });
+  $("wl").textContent = run ? (wl?"🔒":"⚠") : "";
+  $("wl").title = wlMsg;
+  if(run){ shots.forEach(x=>{ const rem=x.t-t; const key=x.t*1000;
+    if(x.t>=20&&rem<=20&&rem>17&&!warned.has(key)){ warned.add(key); beep(440,.4,.9,"triangle"); }
+    if(rem<=3&&rem>2.9&&lastBeep!==key+3||rem<=2&&rem>1.9&&lastBeep!==key+2||rem<=1&&rem>.9&&lastBeep!==key+1){ lastBeep=key+Math.ceil(rem); beep(660,.12);}
+    if(rem<=0&&rem>-0.5&&lastBeep!==key){ lastBeep=key; beep(1000,.6); try{navigator.vibrate&&navigator.vibrate(400);}catch(e){} } });
+    const last=shots[shots.length-1];
+    if(last&&t>=last.t){ run=false; finished=true; acc=last.t*1000; lockOff(); $("bgo").textContent="DONE"; paintStatic(); } }
+}
+setInterval(paint,100);
+$("bgo").onclick=()=>{ if(finished){ resetClock(); } if(run){acc+=performance.now()-t0;run=false;$("bgo").textContent="RESUME";lockOff();} else {t0=performance.now();run=true;$("bgo").textContent="PAUSE"; beep(880,.15); lockOn();} paint(); };
+function resetClock(){ warned.clear(); lockOff(); run=false;finished=false;acc=0;lastBeep=-1;$("bgo").textContent="START";paint(); }
+$("brs").onclick=()=>{ resetClock();
+  S.forEach((row,i)=>{ for(let c=1;c<row.length;c++){ row[c]=""; const el=document.querySelector(`input[data-r="${i}"][data-c="${c}"]`); el.value=""; fit(el); } });
+  calc(); save(); };
+$("bmu").onclick=()=>{ muted=!muted; $("bmu").textContent=muted?"🔕":"🔔"; };
+calc();
+</script>
+</body>
+</html>
